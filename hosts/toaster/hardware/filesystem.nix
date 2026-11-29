@@ -17,13 +17,13 @@
           fsType = "ext4";
         };
 
-        fileSystems."/home" = {
-          device = "/dev/disk/by-label/Home";
-          fsType = "ext4";
-        };
+        # fileSystems."/home" = {
+        #   device = "/dev/disk/by-label/Home";
+        #   fsType = "ext4";
+        # };
 
         fileSystems."/boot/efi" = {
-          device = "/dev/disk/by-label/OLDEFI";
+          device = "/dev/disk/by-label/EFI";
           fsType = "vfat";
         };
 
