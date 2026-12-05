@@ -56,9 +56,8 @@
             colors = config.userTheme.colors;
             theme = config.userTheme.hyprland;
           in
-            lib.mkIf config.theme.enable {
+            lib.mkIf (config.theme.enable && config.wayland.windowManager.hyprland.enable) {
               wayland.windowManager.hyprland = {
-                enable = true;
                 settings = {
                   general = {
                     border_size = 2;

@@ -1,9 +1,9 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
-      {...}: {
+      {config, lib, ...}: lib.mkIf config.desktop.apps.hyprland.enable {
         # xwaylandvideobridge is installed via desktop.apps.xwaylandvideobridge
-        # (modules/home-manager/apps/hamburgir/xwaylandvideobridge.nix).
+        # (modules/home-manager/apps/xwaylandvideobridge.nix).
         wayland.windowManager.hyprland.settings = {
           windowrule = [
             "opacity 0.0 override, match:class ^(xwaylandvideobridge)$"

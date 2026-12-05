@@ -2,18 +2,25 @@
   config.dendritic.home.hamburgir = [
     (
       {features, ...}: {
+        desktop.features.ai = {
+          enable = true;
+          antigravity-cli.enable = true;
+          antigravity-ide.enable = true;
+        };
+
         desktop.apps = {
           alsa-utils.enable = true;
           ani-cli.enable = true;
-          antigravity-cli.enable = true;
-          antigravity-ide.enable = true;
           aria2.enable = true;
           awww.enable = true;
           bashmount.enable = true;
+          broot.enable = true;
           crosspipe.enable = true;
           discord.enable = true;
           faugus-launcher.enable = features.gaming or true;
+          fzf.enable = true;
           gamescope.enable = features.gaming or true;
+          ghostty.enable = true;
           homesync.enable = true;
           hyprland.enable = true;
           idea.enable = true;
@@ -23,7 +30,6 @@
           niri.enable = true;
           nixvim.enable = true;
           obsidian.enable = true;
-          opencode.enable = true;
           pamixer.enable = true;
           peazip.enable = true;
           playerctl.enable = true;
@@ -37,6 +43,7 @@
           taskwarrior.enable = true;
           vesktop.enable = true;
           wayshot.enable = true;
+          xwaylandvideobridge.enable = true;
           zathura.enable = true;
         };
       }

@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.common = [
     (
       {
         pkgs,
@@ -8,10 +8,10 @@
       }: {
         imports = [
           (outputs.lib.mkApp pkgs {
-            name = "hyprland";
-            description = "hyprland, a dynamic tiling Wayland compositor";
+            name = "i3";
+            description = "i3, a tiling X11 window manager";
             install = cfg: {
-              wayland.windowManager.hyprland = {
+              xsession.windowManager.i3 = {
                 enable = true;
                 package = cfg.package;
               };

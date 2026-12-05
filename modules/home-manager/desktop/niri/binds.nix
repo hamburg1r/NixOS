@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.niri = [
     (
       {
         config,
@@ -96,7 +96,7 @@
 
         genMoveToColBinds = keys: direction:
           lib.foldl' (acc: key: acc // {"Ctrl+${key}" = {action = {"move-column-to-${direction}" = [];};};}) {} keys;
-      in {
+      in lib.mkIf config.desktop.apps.niri.enable {
         programs.niri.settings.binds =
           mkBinds (
             {

@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
       {
         config,
@@ -12,7 +12,7 @@
           description = "Name of the layout manager for Hyprland.";
         };
 
-        config = {
+        config = lib.mkIf config.desktop.apps.hyprland.enable {
           wayland.windowManager.hyprland.settings.general.layout = config.desktop.hyprland.layoutName;
         };
       }

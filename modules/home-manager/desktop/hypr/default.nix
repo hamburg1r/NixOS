@@ -1,8 +1,8 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
-      {...}: {
-        wayland.windowManager.hyprland.configType = "lua";
+      {config, lib, ...}: lib.mkIf config.desktop.apps.hyprland.enable {
+        wayland.windowManager.hyprland.configType = lib.mkDefault "lua";
       }
     )
   ];

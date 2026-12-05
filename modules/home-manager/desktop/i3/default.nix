@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.i3 = [
     (
       {
         config,
@@ -82,7 +82,7 @@
           "${fmtNoMod kb.no-mod.brightness-up}" = execCmd dEnv.actions.brightness-up;
           "${fmtNoMod kb.no-mod.brightness-down}" = execCmd dEnv.actions.brightness-down;
         };
-      in {
+      in lib.mkIf config.desktop.apps.i3.enable {
         xsession.windowManager.i3 = {
           config = {
             assigns = {

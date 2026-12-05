@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.sway = [
     (
       {
         config,
@@ -81,7 +81,7 @@
           "${fmtNoMod kb.no-mod.brightness-up}" = execCmd dEnv.actions.brightness-up;
           "${fmtNoMod kb.no-mod.brightness-down}" = execCmd dEnv.actions.brightness-down;
         };
-      in {
+      in lib.mkIf config.desktop.apps.sway.enable {
         wayland.windowManager.sway = {
           config = {
             menu = lib.concatStringsSep " " dEnv.programs.app-launcher;

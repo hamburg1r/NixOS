@@ -50,6 +50,11 @@ in {
         default = [];
         description = "Home Manager modules shared by every user config.";
       };
+      desktops = lib.mkOption {
+        type = lib.types.attrsOf list;
+        default = {};
+        description = "Shared desktop-specific Home Manager configuration modules.";
+      };
       hamburgir = lib.mkOption {
         type = list;
         default = [];

@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.common = [
     (
       {
         lib,
@@ -15,7 +15,6 @@
           })
         ];
 
-        config.desktop.apps.broot.enable = lib.mkDefault true;
       }
     )
   ];

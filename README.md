@@ -12,9 +12,51 @@ This repo uses the modern Nix CLI (`nix` / flakes) and [nh](https://github.com/v
 Every non-entry `.nix` file under `parts/`, `hosts/`, `users/`, and `modules/` is a top-level module picked up automatically by `import-tree` (paths containing `/_` are ignored). Modules self-register via the `dendritic` options defined in `parts/options.nix`:
 
 - `config.dendritic.nixos.{common,toaster,microwave}`
-- `config.dendritic.home.{common,hamburgir,ham,disabled}`
+- `config.dendritic.home.common` for reusable Home Manager modules
+- `config.dendritic.home.desktops.<name>` for shared desktop configuration
+- `config.dendritic.home.{hamburgir,ham}` for each user's selections and overrides
 
 Hosts are assembled in `parts/hosts/*.nix` by composing the relevant groups.
+
+### Home Manager features
+
+Shared application modules live in `modules/home-manager/apps/`; enable apps and
+override shared defaults in `users/<user>/`. Desktop fragments under
+`modules/home-manager/desktop/` are available to both users and apply when the
+corresponding desktop is enabled. Machine-specific display settings stay in the
+user configuration.
+
+For example, the AI feature enables OpenCode and its shared MCP configuration
+by default. Antigravity and Cursor are independent opt-ins:
+
+```nix
+desktop.features.ai = {
+  enable = true;
+  # opencode.enable = false; # keep the feature but disable OpenCode
+  antigravity-cli.enable = true;
+  antigravity-ide.enable = true;
+  cursor.enable = true; # unfree; requires the user's unfree package policy
+};
+
+# User-specific overrides still use the underlying Home Manager options:
+programs.opencode.settings.mcp.servers.rea.disabled = true;
+```
+
+The feature's app switches may also be enabled individually without enabling
+the whole feature. Existing `desktop.apps.<name>` switches remain available.
+Both users now receive the shared OpenCode MCP defaults. `ham` no longer gets
+Hyprland merely because the shared theme is enabled; enable
+`desktop.apps.hyprland` explicitly if it is wanted.
+`ham` also receives the shared Niri configuration. Home Manager will refuse to
+replace an existing unmanaged `~/.config/niri/config.kdl` or
+`~/.config/opencode/opencode.json` during activation; review and back up those
+files before switching if they already exist.
+
+Check the feature switches and shared overrides without switching generations:
+
+```bash
+nix eval --impure --file scripts/check-home-modules.nix
+```
 
 ## Prerequisites
 

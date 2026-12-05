@@ -1,15 +1,15 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.niri = [
     (
-      {...}: {
+      {config, lib, ...}: lib.mkIf config.desktop.apps.niri.enable {
         programs.niri.settings.layout = {
-          empty-workspace-above-first = true;
-          gaps = 10;
+          empty-workspace-above-first = lib.mkDefault true;
+          gaps = lib.mkDefault 10;
           struts = {
-            left = 10;
-            right = 10;
-            bottom = 0;
-            top = 0;
+            left = lib.mkDefault 10;
+            right = lib.mkDefault 10;
+            bottom = lib.mkDefault 0;
+            top = lib.mkDefault 0;
           };
         };
       }

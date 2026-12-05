@@ -14,13 +14,13 @@
 
         # Keep the desktop look, editor and terminal workflow, not the full
         # gaming/development/social app collection from hamburgir.
+        desktop.features.ai.enable = true;
         desktop.apps = {
           nixvim.enable = true;
           niri.enable = true;
-          opencode.enable = true;
           tmux.enable = true;
-          zellij.enable = lib.mkForce false;
-          google-chrome.enable = lib.mkForce false;
+          zellij.enable = false;
+          google-chrome.enable = false;
         };
 
         # Enter tmux only when running `tmux`, never on shell startup.

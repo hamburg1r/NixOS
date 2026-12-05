@@ -1,12 +1,10 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
-      {...}: {
+      {config, lib, ...}: lib.mkIf config.desktop.apps.hyprland.enable {
         wayland.windowManager.hyprland.settings = {
           monitor = [
             ",preferred,auto,1"
-            "eDP-1, 1920x1080, 0x0,1"
-            # ""
           ];
         };
       }

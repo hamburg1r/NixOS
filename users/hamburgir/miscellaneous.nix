@@ -23,6 +23,9 @@
           "niri-config".force = true;
         } // lib.optionalAttrs config.xdg.mimeApps.enable {
           "mimeapps.list".force = true;
+        } // lib.optionalAttrs config.programs.opencode.enable {
+          # Preserve the existing activation behavior for hamburgir only.
+          "opencode/opencode.json".force = true;
         };
         home.file.".mozilla/native-messaging-hosts".force = true;
 

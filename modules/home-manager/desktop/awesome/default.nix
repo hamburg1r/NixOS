@@ -1,9 +1,8 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.awesome = [
     (
-      {pkgs, ...}: {
+      {config, lib, pkgs, ...}: lib.mkIf config.xsession.windowManager.awesome.enable {
         xsession.windowManager.awesome = {
-          enable = false;
           luaModules = with pkgs.luaPackages; [
             luarocks
             luadbi-mysql

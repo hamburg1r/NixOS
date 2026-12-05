@@ -1,7 +1,7 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
-      {...}: {
+      {config, lib, ...}: lib.mkIf config.desktop.apps.hyprland.enable {
         wayland.windowManager.hyprland = {
           extraConfig = ''
             submap = specialWorkspaces
@@ -13,10 +13,6 @@
             submap = reset
           '';
           settings = {
-            general = {
-              gaps_in = 4;
-              gaps_out = 8;
-            };
             misc = {
               disable_hyprland_logo = true;
               disable_splash_rendering = true;

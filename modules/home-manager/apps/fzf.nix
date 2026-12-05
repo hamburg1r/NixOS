@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.common = [
     (
       {
         lib,
@@ -14,7 +14,7 @@
             enable = true;
             settings = {
               changeDirWidget.command = "${pkgs.fd}/bin/fd --type d";
-              colors = lib.mkForce {
+              colors = lib.mkDefault {
                 bg = "-1";
                 "bg+" = "bright-black";
                 fg = "white";
@@ -48,7 +48,6 @@
           })
         ];
 
-        config.desktop.apps.fzf.enable = lib.mkDefault true;
       }
     )
   ];

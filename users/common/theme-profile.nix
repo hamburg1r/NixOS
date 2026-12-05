@@ -1,14 +1,14 @@
 {...}: {
   config.dendritic.home.common = [
     (
-      {pkgs, ...}: {
+      {lib, pkgs, ...}: {
         wallpaper = {
           desktop = {
-            dir = "sekiro";
-            file = "WolfLookingAtACastle.jpg";
+            dir = lib.mkDefault "sekiro";
+            file = lib.mkDefault "WolfLookingAtACastle.jpg";
           };
           hyprland = {
-            blur.enabled = true;
+            blur.enabled = lib.mkDefault true;
           };
         };
         # stylix = {
@@ -61,12 +61,12 @@
         # };
 
         userTheme.cursors = {
-          name = "catppuccin-mocha-blue-cursors";
-          package = pkgs.catppuccin-cursors.mochaBlue;
-          size = 24;
+          name = lib.mkDefault "catppuccin-mocha-blue-cursors";
+          package = lib.mkDefault pkgs.catppuccin-cursors.mochaBlue;
+          size = lib.mkDefault 24;
         };
 
-        theme.enable = true;
+        theme.enable = lib.mkDefault true;
       }
     )
   ];

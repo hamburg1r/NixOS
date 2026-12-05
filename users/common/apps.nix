@@ -1,23 +1,23 @@
 {...}: {
   config.dendritic.home.common = [
     (
-      {...}: {
+      {lib, ...}: {
         desktop.apps = {
-          cliphist.enable = true;
-          firefox.enable = true;
-          google-chrome.enable = true;
-          nemo.enable = true;
-          nh.enable = true;
-          pear-desktop.enable = true;
-          ristretto.enable = true;
-          wl-clipboard.enable = true;
+          cliphist.enable = lib.mkDefault true;
+          firefox.enable = lib.mkDefault true;
+          google-chrome.enable = lib.mkDefault true;
+          nemo.enable = lib.mkDefault true;
+          nh.enable = lib.mkDefault true;
+          pear-desktop.enable = lib.mkDefault true;
+          ristretto.enable = lib.mkDefault true;
+          wl-clipboard.enable = lib.mkDefault true;
         };
 
         programs.keepassxc = {
-          enable = true;
+          enable = lib.mkDefault true;
           settings.Browser = {
-            Enabled = true;
-            UpdateBinaryPath = false;
+            Enabled = lib.mkDefault true;
+            UpdateBinaryPath = lib.mkDefault false;
           };
         };
       }

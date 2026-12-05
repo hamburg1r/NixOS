@@ -1,13 +1,13 @@
 {...}: {
   config.dendritic.home.common = [
     (
-      {pkgs, ...}: {
+      {lib, pkgs, ...}: {
         programs = {
           git = {
-            lfs.enable = true;
+            lfs.enable = lib.mkDefault true;
             settings = {
-              user.name = "Hamburgir";
-              user.email = "shantnuprofid@gmail.com";
+              user.name = lib.mkDefault "Hamburgir";
+              user.email = lib.mkDefault "shantnuprofid@gmail.com";
             };
           };
           lazygit = {

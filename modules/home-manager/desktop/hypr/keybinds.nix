@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
       {
         config,
@@ -41,7 +41,7 @@
         # ...media keys carry only their own modifiers, no base Mod.
         fmtNoMod = mkHotkey [];
       in {
-        config = {
+        config = lib.mkIf config.desktop.apps.hyprland.enable {
           wayland.windowManager.hyprland.settings = {
             # Example binds, see https://wiki.hyprland.org/Configuring/Binds/ for more
             bind =

@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.common = [
     (
       {
         config,
@@ -47,7 +47,6 @@
           })
         ];
 
-        config.desktop.apps.ghostty.enable = lib.mkDefault true;
       }
     )
   ];

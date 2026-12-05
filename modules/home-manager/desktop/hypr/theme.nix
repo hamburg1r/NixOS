@@ -1,19 +1,18 @@
 {...}: {
-  config.dendritic.home.hamburgir = [
+  config.dendritic.home.desktops.hypr = [
     (
-      # TODO: remove mkForce
       {
         config,
         lib,
         ...
       }: let
         cfg = config.wallpaper.hyprland;
-      in {
+      in lib.mkIf config.desktop.apps.hyprland.enable {
         wayland.windowManager.hyprland.settings = {
           general = {
-            gaps_in = lib.mkForce cfg.gaps.in';
-            gaps_out = lib.mkForce cfg.gaps.out;
-            gaps_workspaces = lib.mkForce cfg.gaps.workspaces;
+            gaps_in = lib.mkDefault cfg.gaps.in';
+            gaps_out = lib.mkDefault cfg.gaps.out;
+            gaps_workspaces = lib.mkDefault cfg.gaps.workspaces;
           };
           decoration = {
             inherit (cfg) rounding;
