@@ -1,0 +1,14 @@
+--- a/btfs-hook.lua
++++ b/btfs-hook.lua
+@@ -138,6 +138,12 @@
+ mp.add_hook('on_load', 11, function ()
+ 	local url = mp.get_property('stream-open-filename')
++	-- mpv treats magnet: links as local paths and expands them to absolute
++	-- filenames; the original link is still available in filename.
++	local filename = mp.get_property('filename')
++	if filename and filename:match('^magnet:') then
++		url = filename
++	end
+ 	if not url then
+ 		return
+ 	end

@@ -4,8 +4,21 @@
       {
         pkgs,
         outputs,
+        lib,
+        inputs,
         ...
-      }: {
+      }: let
+        btfsHook = pkgs.stdenvNoCC.mkDerivation {
+          pname = "mpv-btfs-hook";
+          version = "2023-08-06";
+          src = inputs.mpv-btfs-hook;
+          patches = [./btfs-hook-magnet.patch];
+          installPhase = ''
+            install -Dm644 btfs-hook.lua "$out/share/mpv/scripts/btfs-hook.lua"
+          '';
+          passthru.scriptName = "btfs-hook.lua";
+        };
+      in {
         imports =
           map (outputs.lib.mkHome pkgs) [
             {name = "crosspipe";}
@@ -24,6 +37,7 @@
               name = "mpv";
               description = "mpv, a media player";
               install = cfg: {
+                home.packages = [pkgs.btfs pkgs.fuse];
                 programs.mpv = {
                   enable = true;
                   bindings = {
@@ -33,7 +47,13 @@
                   config = {
                     target-colorspace-hint = "no";
                   };
-                  scripts = [pkgs.mpvScripts.mpris];
+                  scripts = [pkgs.mpvScripts.mpris btfsHook];
+                  extraMakeWrapperArgs = [
+                    "--prefix"
+                    "PATH"
+                    ":"
+                    (lib.makeBinPath (with pkgs; [btfs fuse util-linux findutils coreutils]))
+                  ];
                 };
               };
             })
