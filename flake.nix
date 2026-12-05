@@ -30,6 +30,11 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
+    mpv-btfs-hook = {
+      url = "github:aitet/mpv-btfs-hook";
+      flake = false;
+    };
+
     # Android
     # nix-on-droid = {
     # 	url = "github:nix-community/nix-on-droid/release-24.05";
