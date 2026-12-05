@@ -14,9 +14,9 @@
   # https://nixos.wiki/wiki/Overlays
   modifications = _final: prev: {
     discord = prev.discord.override {
-      # withOpenASAR = true;
+      withOpenASAR = true;
       # withVencord = true;
-      # withEquicord = true;
+      withEquicord = true;
       # withTTS = true;
     };
     rofi = prev.rofi.override {
