@@ -32,10 +32,11 @@
 #          fsType = "ext4";
 #        };
 #
-#        fileSystems."/mnt/other" = {
-#          device = "/dev/disk/by-label/other";
-#          fsType = "ext4";
-#        };
+        fileSystems."/mnt/other" = {
+          device = "/dev/disk/by-uuid/4545627b-bf85-4556-8d34-239e9301f743";
+          fsType = "ext4";
+          options = ["nofail"];
+        };
 
         swapDevices = [
           {
