@@ -19,6 +19,7 @@
         inputs.ignis-config.nixosModules.default
         inputs.dms.nixosModules.dank-material-shell
         inputs.sops-nix.nixosModules.sops
+        inputs.homesync.nixosModules.homesync
       ]
       ++ config.dendritic.nixos.common
       ++ config.dendritic.nixos.toaster;

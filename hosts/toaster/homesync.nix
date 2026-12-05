@@ -1,5 +1,5 @@
 {...}: {
-  config.dendritic.nixos.microwave = [
+  config.dendritic.nixos.toaster = [
     (
       {
         config,
@@ -8,26 +8,24 @@
       }: let
         dataDir = "/mnt/other/homesync";
         liveKdbxSecrets = "${dataDir}/kdbx_secrets.json";
-        # TODO(microwave): this secret is still encrypted for toaster's age key.
-        # Re-encrypt for microwave and move it to secrets/hosts/microwave/homesync/.
         seedSecret = "hosts/toaster/homesync/kdbx_secrets.json";
         seededKdbxSecrets = config.sops.secrets.${seedSecret}.path;
       in {
         sops.secrets.${seedSecret} = {
           sopsFile = ../../secrets/hosts/toaster/homesync/kdbx_secrets.json;
           format = "binary";
-          owner = "hamburgir";
+          owner = "ham";
           group = "users";
           mode = "0600";
         };
 
         services.homesync = {
           enable = true;
-          host = "0.0.0.0";
+          host = "192.168.1.8";
           dataDir = dataDir;
-          configPath = "/home/hamburgir/.config/homesync/config.toml";
+          configPath = "/home/ham/.config/homesync/config.toml";
           kdbxSecretsPath = liveKdbxSecrets;
-          user = "hamburgir";
+          user = "ham";
           group = "users";
           createUser = false;
           protectHome = false;
@@ -41,8 +39,11 @@
           after = [
             "local-fs.target"
             "sops-nix.service"
+            "mnt-other.mount"
           ];
           wants = ["sops-nix.service"];
+          requires = ["mnt-other.mount"];
+          unitConfig.ConditionPathIsMountPoint = "/mnt/other";
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
@@ -51,18 +52,25 @@
               dest=${pkgs.lib.escapeShellArg liveKdbxSecrets}
               src=${pkgs.lib.escapeShellArg seededKdbxSecrets}
               if [ ! -e "$dest" ]; then
-              	install -D -m 0600 -o hamburgir -g users "$src" "$dest"
+              	install -D -m 0600 -o ham -g users "$src" "$dest"
               fi
             '';
           };
         };
 
         systemd.services.homesync = {
-          after = ["homesync-seed-kdbx-secrets.service"];
-          wants = ["homesync-seed-kdbx-secrets.service"];
+          after = ["homesync-seed-kdbx-secrets.service" "mnt-other.mount" "network-online.target"];
+          wants = ["network-online.target"];
+          requires = ["homesync-seed-kdbx-secrets.service" "mnt-other.mount"];
+          unitConfig.ConditionPathIsMountPoint = "/mnt/other";
           serviceConfig.ReadWritePaths = [dataDir];
         };
-        systemd.services.homesync-index.serviceConfig.ReadWritePaths = [dataDir];
+        systemd.services.homesync-index = {
+          after = ["mnt-other.mount"];
+          requires = ["mnt-other.mount"];
+          unitConfig.ConditionPathIsMountPoint = "/mnt/other";
+          serviceConfig.ReadWritePaths = [dataDir];
+        };
       }
     )
   ];

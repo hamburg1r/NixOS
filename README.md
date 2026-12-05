@@ -2,8 +2,8 @@
 
 Personal NixOS flake configuration for **toaster** and **microwave** (`x86_64-linux`), with Home Manager for **ham** (toaster) and **hamburgir** (microwave).
 
-- **toaster** — older laptop, now booting from its HDD (the NVMe SSD moved to microwave): lightweight desktop + bluetooth, user `ham`, GRUB (no Secure Boot). Builds are offloaded to microwave.
-- **microwave** — newer desktop (Ryzen 7 5700X + RX 7600): gaming/desktop, runs the `homesync` and `syncthing` servers, no wifi/bluetooth, Windows dual-boot via Limine (Secure Boot).
+- **toaster** — older laptop: lightweight desktop + bluetooth, user `ham`, GRUB (no Secure Boot), and the `homesync` server on its HDD. Builds are offloaded to microwave.
+- **microwave** — newer desktop (Ryzen 7 5700X + RX 7600): gaming/desktop, runs the `syncthing` server, no wifi/bluetooth, Windows dual-boot via Limine (Secure Boot).
 
 This repo uses the modern Nix CLI (`nix` / flakes) and [nh](https://github.com/viperML/nh) for rebuilds.
 
@@ -69,18 +69,18 @@ After install, reboot into the new system. Home Manager is applied separately (s
 
 ## Disk layout / labels
 
-Partitions are referenced **by label** (`fileSystems`, swap), so device paths don't matter. Reuse existing partitions with these labels, or create them fresh.
+Partitions are generally referenced **by label** (`fileSystems`, swap), so device paths don't matter. Toaster's HomeSync disk is pinned by UUID to avoid selecting a different disk with the same label.
 
-**toaster — HDD (SATA, `sda`):** (root/home ext4; the NVMe SSD now belongs to microwave)
+**toaster — SSD root and HDD data:**
 
 | Mount | Label | FS |
 |-------|-------|----|
 | `/` | `NixOs` | ext4 |
-| `/home` | `Home` | ext4 |
-| `/boot/efi` | `OLDEFI` | vfat |
-| `/mnt/games` | `games` | ext4 |
-| `/mnt/other` | `other` | ext4 |
+| `/boot/efi` | `EFI` | vfat |
+| `/mnt/other` | `other` (UUID `4545627b-bf85-4556-8d34-239e9301f743`) | ext4 |
 | swap | `Swap` | swap |
+
+The HDD's `games` and `Home` partitions are not mounted by the configuration.
 
 **microwave — SSD (NVMe, `nvme0n1`) + its other disks:** (btrfs subvolumes for root/home)
 
@@ -136,8 +136,12 @@ They are applied on system activation; update the encrypted hash and rebuild
 to change one persistently. Each host needs its system age key at
 `/var/lib/sops-nix/key.txt` before activation.
 
-The toaster homesync service is disabled; its existing data and the old
-`/home/hamburgir` directory are not removed automatically. The NixOS user
+Toaster runs HomeSync from `/mnt/other/homesync` as `ham`, using the existing
+catalog and blobs. The disk is optional at boot, but HomeSync and its indexer
+require it to be mounted. Its HTTP API has no authentication; only the trusted
+LAN address `192.168.1.8:8787` is used for its listener. Anyone who can route
+to that address can access and modify the catalog; update the bind address if
+the DHCP lease changes. The NixOS user
 `hamburgir` remains configured on microwave only. `ham` shares the declarative
 theme, wallpaper, DMS, configured Neovim, tmux, zsh, Git profile and Pear
 Desktop. TigerVNC's `vncviewer` is also installed for `ham`. Ham has its own
@@ -161,24 +165,24 @@ nix flake update
 
 toaster offloads Nix builds to the faster microwave using Nix's distributed builds.
 
-- `hosts/toaster/remote-builder.nix` declares microwave as an `ssh-ng` build machine and the sops-managed key at `secrets/hosts/toaster/remote-build/ssh_key`.
+- `hosts/toaster/remote-builder.nix` declares microwave as an `ssh-ng` build machine and uses toaster's sops-managed SSH host key at `secrets/hosts/toaster/ssh/ssh_host_ed25519_key`.
 - `hosts/microwave/remote-builder.nix` authorizes that key for `root` on microwave.
 
-The private key is decrypted to `/run/secrets/hosts/toaster/remote-build/ssh_key` at activation, so the first switch that introduces this config still builds locally. Subsequent builds are scheduled on microwave (preferred via `speedFactor = 4`).
+The private key is decrypted to `/run/secrets/hosts/toaster/ssh/ssh_host_ed25519_key` at activation. Subsequent builds can be scheduled on microwave via `speedFactor = 4`.
 
 Verify from toaster:
 
 ```bash
 cat /etc/nix/machines
 sudo ssh -o StrictHostKeyChecking=accept-new \
-  -i /run/secrets/hosts/toaster/remote-build/ssh_key root@microwave true
+  -i /run/secrets/hosts/toaster/ssh/ssh_host_ed25519_key root@192.168.1.110 true
 nix build --max-jobs 0 .#<attr>   # force everything onto microwave
 ```
 
-`microwave` is resolved through Tailscale MagicDNS. If that is unavailable on toaster, change `hostName` in `hosts/toaster/remote-builder.nix` to the FQDN or Tailscale IP. `publicHostKey` is microwave's `ssh_host_ed25519_key.pub`, base64-encoded; update it if microwave's host key changes:
+Toaster connects to microwave at its LAN IP, `192.168.1.110`. Update `hostName` in `hosts/toaster/remote-builder.nix` if that address changes. `publicHostKey` is microwave's host public key, base64-encoded; update it if microwave's host key changes:
 
 ```bash
-base64 -w0 /etc/ssh/ssh_host_ed25519_key.pub
+sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | base64 -w0
 ```
 
 ## Secrets
@@ -226,7 +230,7 @@ Host secrets under `secrets/hosts/` are encrypted for both the system and user a
    }
    ```
 
-   **Host secret** — add to a host module (e.g. `hosts/microwave/homesync.nix`):
+   **Host secret** — add to a host module (e.g. `hosts/toaster/homesync.nix`):
 
    ```nix
    let
@@ -254,16 +258,14 @@ Host secrets under `secrets/hosts/` are encrypted for both the system and user a
 ### Existing examples
 
 - **User secret + nix access token template:** `users/hamburgir/sops.nix` (`github_token`)
-- **Host secret + systemd seeding:** `hosts/microwave/homesync.nix` (`kdbx_secrets.json`)
-
-> TODO(microwave): the homesync secret is still encrypted for **toaster's** age key, so it decodes on toaster but not microwave. Re-encrypt it for microwave (`sops updatekeys secrets/hosts/toaster/homesync/kdbx_secrets.json`) after adding the microwave key to `.sops.yaml` (or share one system key across hosts).
+- **Host secret + systemd seeding:** `hosts/toaster/homesync.nix` (`kdbx_secrets.json`)
 
 ## Flake outputs
 
 | Output | Description |
 |--------|-------------|
-| `nixosConfigurations.toaster` | Laptop (HDD, lightweight desktop, bluetooth, GRUB) |
-| `nixosConfigurations.microwave` | Desktop (SSD, gaming/desktop, homesync+syncthing servers, Limine + Secure Boot) |
+| `nixosConfigurations.toaster` | Laptop (HomeSync on HDD, lightweight desktop, bluetooth, GRUB) |
+| `nixosConfigurations.microwave` | Desktop (SSD, gaming/desktop, syncthing server, Limine + Secure Boot) |
 | `nixosConfigurations.iso` | Installer/recovery ISO |
 | `homeConfigurations.hamburgir` | Home Manager config |
 | `homeConfigurations.ham` | Toaster Home Manager config |
